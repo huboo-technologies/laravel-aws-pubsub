@@ -22,6 +22,11 @@ class InstallCommand extends Command
     protected $description = 'Install the PubSubEventServiceProvider';
 
     /**
+     * The fully-qualified class name of the service provider to register.
+     */
+    protected const PROVIDER_CLASS = 'App\\Providers\\PubSubEventServiceProvider';
+
+    /**
      * Execute the console command.
      *
      * @return int|void
@@ -34,28 +39,68 @@ class InstallCommand extends Command
             return 1;
         }
 
-        copy(__DIR__.'/../Sub/stubs/app/Providers/PubSubEventServiceProvider.php', app_path('Providers/PubSubEventServiceProvider.php'));
+        copy(
+            __DIR__.'/../Sub/stubs/app/Providers/PubSubEventServiceProvider.php',
+            app_path('Providers/PubSubEventServiceProvider.php')
+        );
 
-        $this->installServiceProviderAfter('EventServiceProvider', 'PubSubEventServiceProvider');
+        $this->registerServiceProvider();
 
         $this->info('PubSubEventServiceProvider created successfully.');
     }
 
     /**
-     * Install the service provider in the application configuration file.
+     * Register the service provider with the application's provider list.
      *
-     * @param  string  $after
-     * @param  string  $name
+     * Since Laravel 11 the default skeleton uses bootstrap/providers.php; older
+     * skeletons used config/app.php. We support only Laravel 12+ so we target
+     * bootstrap/providers.php and warn the user otherwise.
+     *
      * @return void
      */
-    protected function installServiceProviderAfter(string $after, string $name)
+    protected function registerServiceProvider(): void
     {
-        if (! Str::contains($appConfig = file_get_contents(config_path('app.php')), 'App\\Providers\\'.$name.'::class')) {
-            file_put_contents(config_path('app.php'), str_replace(
-                'App\\Providers\\'.$after.'::class,',
-                'App\\Providers\\'.$after.'::class,'.PHP_EOL.'        App\\Providers\\'.$name.'::class,',
-                $appConfig
-            ));
+        $providersFile = base_path('bootstrap/providers.php');
+        $providerClass = self::PROVIDER_CLASS;
+
+        if (! file_exists($providersFile)) {
+            $message = sprintf(
+                'Could not auto-register the service provider: '.
+                'bootstrap/providers.php was not found. '.
+                'Please add %s::class to your service provider list manually.',
+                $providerClass
+            );
+            $this->warn($message);
+
+            return;
         }
+
+        $contents = file_get_contents($providersFile);
+
+        if (Str::contains($contents, $providerClass.'::class')) {
+            return;
+        }
+
+        $closingBracket = strrpos($contents, '];');
+        if ($closingBracket === false) {
+            $message = sprintf(
+                'Could not auto-register the service provider: '.
+                'bootstrap/providers.php has an unexpected format. '.
+                'Please add %s::class to it manually.',
+                $providerClass
+            );
+            $this->warn($message);
+
+            return;
+        }
+
+        $contents = substr_replace(
+            $contents,
+            '    '.$providerClass."::class,\n",
+            $closingBracket,
+            0
+        );
+
+        file_put_contents($providersFile, $contents);
     }
 }
