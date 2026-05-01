@@ -2,10 +2,13 @@
 
 namespace PodPoint\AwsPubSub\Tests;
 
+use Illuminate\Contracts\Broadcasting\Factory as BroadcastFactory;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PodPoint\AwsPubSub\EventServiceProvider;
+use PodPoint\AwsPubSub\Pub\Broadcasting\Broadcasters\EventBridgeBroadcaster;
+use PodPoint\AwsPubSub\Pub\Broadcasting\Broadcasters\SnsBroadcaster;
 
 class EventServiceProviderTest extends TestCase
 {
@@ -142,6 +145,57 @@ class EventServiceProviderTest extends TestCase
 
         $this->assertCount(1, Event::getListeners('foo'));
         $this->assertCount(2, Event::getListeners('bar'));
+    }
+
+    /**
+     * Resolves the 'sns' driver through the real BroadcastManager. This
+     * exercises the extend() callback registered by the service provider —
+     * specifically guarding against Laravel 13's RebindsCallbacksToSelf
+     * trait, which rebinds the callback's $this to the manager and would
+     * break a callback that depended on its lexical binding.
+     */
+    #[Test]
+    /** @test */
+    public function it_resolves_the_sns_driver_via_the_broadcast_manager()
+    {
+        $this->app['config']->set(
+            'broadcasting.connections.sns',
+            [
+                'driver' => 'sns',
+                'key' => 'dummy-key',
+                'secret' => 'dummy-secret',
+                'region' => 'eu-west-1',
+                'arn-prefix' => 'arn:aws:sns:eu-west-1:123:',
+            ]
+        );
+
+        $driver = $this->app->make(BroadcastFactory::class)->driver('sns');
+
+        $this->assertInstanceOf(SnsBroadcaster::class, $driver);
+    }
+
+    /**
+     * Companion to the SNS test above — guards the EventBridge driver's
+     * extend() callback against the same Laravel 13 rebinding behaviour.
+     */
+    #[Test]
+    /** @test */
+    public function it_resolves_the_eventbridge_driver_via_the_broadcast_manager()
+    {
+        $this->app['config']->set(
+            'broadcasting.connections.eventbridge',
+            [
+                'driver' => 'eventbridge',
+                'key' => 'dummy-key',
+                'secret' => 'dummy-secret',
+                'region' => 'eu-west-1',
+                'source' => 'com.test',
+            ]
+        );
+
+        $driver = $this->app->make(BroadcastFactory::class)->driver('eventbridge');
+
+        $this->assertInstanceOf(EventBridgeBroadcaster::class, $driver);
     }
 }
 

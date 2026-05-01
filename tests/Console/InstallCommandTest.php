@@ -11,30 +11,41 @@ class InstallCommandTest extends TestCase
     {
         parent::setUp();
 
-        copy(config_path('app.php'), config_path('app.original'));
+        copy(base_path('bootstrap/providers.php'), base_path('bootstrap/providers.original'));
     }
 
     public function tearDown(): void
     {
         parent::tearDown();
 
-        unlink(app_path('Providers').'/PubSubEventServiceProvider.php');
-        copy(config_path('app.original'), config_path('app.php'));
+        @unlink(app_path('Providers').'/PubSubEventServiceProvider.php');
+        copy(base_path('bootstrap/providers.original'), base_path('bootstrap/providers.php'));
+        @unlink(base_path('bootstrap/providers.original'));
     }
 
     #[Test]
     /** @test */
-    public function it_can_install_the_service_provider()
+    public function it_installs_and_registers_the_service_provider()
     {
-        $this->assertFileDoesNotExist(app_path('Providers').'/PubSubEventServiceProvider.php');
+        $providerFile = app_path('Providers').'/PubSubEventServiceProvider.php';
+        $providersList = base_path('bootstrap/providers.php');
+
+        $this->assertFileDoesNotExist($providerFile);
+        $this->assertStringNotContainsString(
+            'PubSubEventServiceProvider::class',
+            file_get_contents($providersList)
+        );
 
         $this->artisan('pubsub:install')
             ->expectsOutput('PubSubEventServiceProvider created successfully.')
             ->assertExitCode(0);
 
-        $this->assertFileExists(app_path('Providers').'/PubSubEventServiceProvider.php');
+        $this->assertFileExists($providerFile);
+        $this->assertStringContainsString(
+            'App\\Providers\\PubSubEventServiceProvider::class',
+            file_get_contents($providersList)
+        );
     }
-
 
     #[Test]
     /** @test */

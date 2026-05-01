@@ -1,9 +1,11 @@
 # AWS PubSub for Laravel
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/pod-point/laravel-aws-pubsub.svg?style=flat-square)](https://packagist.org/packages/pod-point/laravel-aws-pubsub)
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/pod-point/laravel-aws-pubsub/run-tests.yml?branch=main)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/huboo-technologies/laravel-aws-pubsub.svg?style=flat-square)](https://packagist.org/packages/huboo-technologies/laravel-aws-pubsub)
+![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/huboo-technologies/laravel-aws-pubsub/run-tests.yml?branch=main)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
-[![Total Downloads](https://img.shields.io/packagist/dt/pod-point/laravel-aws-pubsub.svg?style=flat-square)](https://packagist.org/packages/pod-point/laravel-aws-pubsub)
+[![Total Downloads](https://img.shields.io/packagist/dt/huboo-technologies/laravel-aws-pubsub.svg?style=flat-square)](https://packagist.org/packages/huboo-technologies/laravel-aws-pubsub)
+
+> This is a fork of [pod-point/laravel-aws-pubsub](https://github.com/pod-point/laravel-aws-pubsub), maintained by [Huboo](https://github.com/huboo-technologies). It supports Laravel 12 and 13 on PHP 8.2+; if you need older Laravel/PHP support, use the upstream package.
 
 **The Pub**
 
@@ -27,13 +29,11 @@ This part is pretty straight forward, we simply have to listen to these messages
 
 ## Installation
 
-You can install the package on a Laravel 8+ application via composer:
+You can install the package on a Laravel 12+ application via composer:
 
 ```bash
-composer require pod-point/laravel-aws-pubsub
+composer require huboo-technologies/laravel-aws-pubsub
 ```
-
-**Note:** For Laravel 5.x, 6.x or 7.x you can use `pod-point/laravel-aws-pubsub:^0.0.1`.
 
 This package needs a separate Service Provider, please install it by running:
 
@@ -254,9 +254,6 @@ In order to broadcast the model events, you need to use the `Illuminate\Database
 
 You can use `broadcastOn()`, `broadcastWith()` and `broadcastAs()` methods on your model in order to customize the Topic names, the payload and the Subject respectively.
 
-> **Note:** Model Broadcasting is **only available from Laravel 8.x**.
-> If you'd like to do something similar with an older version of Laravel, we recommend to manually dispatch some "broadcastable" Events you'd be creating yourself from the [Model Observer](https://laravel.com/docs/eloquent#observers) functions.
-
 ## Subscribing / Listening
 
 ### Configuration
@@ -373,7 +370,7 @@ composer test
 
 ## Changelog
 
-Please see our [releases](https://github.com/Pod-Point/laravel-aws-pubsub/releases) for more information on what has changed recently.
+Please see our [releases](https://github.com/huboo-technologies/laravel-aws-pubsub/releases) for more information on what has changed recently.
 
 ## Contributing
 
@@ -381,20 +378,13 @@ Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
 
 ## Credits
 
+- [Pod Point](https://github.com/pod-point) — original authors of this package
+- [Upstream contributors](https://github.com/pod-point/laravel-aws-pubsub/graphs/contributors)
 - [laravel-sns-broadcaster](https://github.com/maxgaurav/laravel-sns-broadcaster) for some inspiration
 - [laravel-sqs-sns-subscription-queue](https://github.com/joblocal/laravel-sqs-sns-subscription-queue) for more inspiration
 - [Laravel Package Development](https://laravelpackage.com) documentation by [John Braun](https://github.com/Jhnbrn90)
-- [Pod Point](https://github.com/pod-point)
-- [All Contributors](https://github.com/pod-point/laravel-aws-pubsub/graphs/contributors)
+- [Fork contributors](https://github.com/huboo-technologies/laravel-aws-pubsub/graphs/contributors)
 
 ## License
 
 The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
-
----
-
-<img src="https://d3h256n3bzippp.cloudfront.net/pod-point-logo.svg" align="right" />
-
-Travel shouldn't damage the earth 🌍
-
-Made with ❤️&nbsp;&nbsp;at [Pod Point](https://pod-point.com)
